@@ -1,8 +1,8 @@
 {
   "format": "webring-publish-page-v1",
   "site": "星环导航站",
-  "generated_at": "2026-12-16T22:59:40.987Z",
-  "sha256": "a1905ae9951caf20bd97ce279e5a0694f0920e623e0b88f5e461680c9b5b2bec",
+  "generated_at": "2026-12-16T23:02:54.343Z",
+  "sha256": "5c7282418ea05cd0be377183249d34d0db2dd8878483b2f043cd2c68f4e1af0a",
   "addresses": {
     "permanent": "https://publish.chinagoodman.cc.cd/",
     "github_pages": "https://zhangsan4188.github.io/webring-publish-nav/",
