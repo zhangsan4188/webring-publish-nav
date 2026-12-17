@@ -1,8 +1,35 @@
 {
   "format": "webring-publish-page-v1",
   "site": "星环导航站",
-  "generated_at": "2026-12-16T23:02:54.343Z",
-  "sha256": "5c7282418ea05cd0be377183249d34d0db2dd8878483b2f043cd2c68f4e1af0a",
+  "generated_at": "2026-12-17T11:58:51.044Z",
+  "sha256": "aff6252b3935dbc21bc75d255c203a35ce85c4900abc5d33bbbbc0e9774628a1",
+  "files": [
+    {
+      "path": "_headers",
+      "bytes": 372,
+      "sha256": "81d4d09770b77ad0b2fc39aefafaa0e090b6d1f77f7724c970c7ad4da8f06b07"
+    },
+    {
+      "path": ".nojekyll",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".well-known/route-health.gif",
+      "bytes": 42,
+      "sha256": "ef1955ae757c8b966c83248350331bd3a30f658ced11f387f8ebf05ab3368629"
+    },
+    {
+      "path": "404.html",
+      "bytes": 11743,
+      "sha256": "4353431b23e4f51d0780e784acae5b5094d1e1c0247561761d380d52c1196f11"
+    },
+    {
+      "path": "index.html",
+      "bytes": 11743,
+      "sha256": "4353431b23e4f51d0780e784acae5b5094d1e1c0247561761d380d52c1196f11"
+    }
+  ],
   "addresses": {
     "permanent": "https://publish.chinagoodman.cc.cd/",
     "github_pages": "https://zhangsan4188.github.io/webring-publish-nav/",
