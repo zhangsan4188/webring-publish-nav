@@ -1,8 +1,8 @@
 {
   "format": "webring-publish-page-v1",
   "site": "星环导航站",
-  "generated_at": "2026-12-17T11:58:51.044Z",
-  "sha256": "aff6252b3935dbc21bc75d255c203a35ce85c4900abc5d33bbbbc0e9774628a1",
+  "generated_at": "2026-12-17T21:03:52.217Z",
+  "sha256": "197ff54fc2ba09b76e66744eb9ef834ca82f57f21d62ae7fdd7f2fe54d0803e3",
   "files": [
     {
       "path": "_headers",
@@ -21,19 +21,19 @@
     },
     {
       "path": "404.html",
-      "bytes": 11743,
-      "sha256": "4353431b23e4f51d0780e784acae5b5094d1e1c0247561761d380d52c1196f11"
+      "bytes": 12041,
+      "sha256": "130e09eca736acf193f67dcc4386d50630aedf320b3f41b57626714ccb718972"
     },
     {
       "path": "index.html",
-      "bytes": 11743,
-      "sha256": "4353431b23e4f51d0780e784acae5b5094d1e1c0247561761d380d52c1196f11"
+      "bytes": 12041,
+      "sha256": "130e09eca736acf193f67dcc4386d50630aedf320b3f41b57626714ccb718972"
     }
   ],
   "addresses": {
     "permanent": "https://publish.chinagoodman.cc.cd/",
     "github_pages": "https://zhangsan4188.github.io/webring-publish-nav/",
-    "notion": "",
+    "notion": "https://historical-gemini-ec5.notion.site/43901071c7d080f8afb4c6f57e4185ef",
     "npm_cdn": "",
     "npm_cdns": []
   }
