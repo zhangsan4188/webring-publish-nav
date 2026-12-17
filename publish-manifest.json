@@ -1,8 +1,8 @@
 {
   "format": "webring-publish-page-v1",
   "site": "星环导航站",
-  "generated_at": "2026-12-17T21:12:47.453Z",
-  "sha256": "ef9e628c0c9228289fc62916aaeb569d6192dfbcba02ea653274834320dccefc",
+  "generated_at": "2026-12-17T21:13:44.781Z",
+  "sha256": "46e1cc87bc7e29b79cd597c2eec7a59585f8284bdd1438f41e2eaaa6f2ab530b",
   "files": [
     {
       "path": "_headers",
@@ -21,20 +21,31 @@
     },
     {
       "path": "404.html",
-      "bytes": 12041,
-      "sha256": "620f6e0b5f6d3279972cc305258be880edca9d4bc9de5699ca49a84674c15469"
+      "bytes": 12764,
+      "sha256": "cc9060ebf17e45254552e1fa8c8ed9fc2191a2438001de05599b1646cb57d90f"
     },
     {
       "path": "index.html",
-      "bytes": 12041,
-      "sha256": "620f6e0b5f6d3279972cc305258be880edca9d4bc9de5699ca49a84674c15469"
+      "bytes": 12764,
+      "sha256": "cc9060ebf17e45254552e1fa8c8ed9fc2191a2438001de05599b1646cb57d90f"
     }
   ],
   "addresses": {
     "permanent": "https://publish.chinagoodman.cc.cd/",
     "github_pages": "https://zhangsan4188.github.io/webring-publish-nav/",
     "notion": "https://historical-gemini-ec5.notion.site/43901071c7d080f8afb4c6f57e4185ef",
-    "npm_cdn": "",
-    "npm_cdns": []
+    "npm_cdn": "https://unpkg.com/webring-publish-nav@latest/index.html",
+    "npm_cdns": [
+      {
+        "provider": "unpkg",
+        "role": "page",
+        "url": "https://unpkg.com/webring-publish-nav@latest/index.html"
+      },
+      {
+        "provider": "esm",
+        "role": "page",
+        "url": "https://esm.sh/webring-publish-nav@latest/index.html"
+      }
+    ]
   }
 }
