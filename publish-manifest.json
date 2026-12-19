@@ -1,8 +1,8 @@
 {
   "format": "webring-publish-page-v1",
   "site": "星环导航站",
-  "generated_at": "2026-12-19T19:40:51.151Z",
-  "sha256": "b6557571aeab39d219a10ddb36e44399b03b2463a3b8c4eb165596de854c35ec",
+  "generated_at": "2026-12-19T20:02:01.610Z",
+  "sha256": "3db41b00dad5bc1cf41be31407e64c8959ed76e65c3de743e810bf3b7528bb32",
   "files": [
     {
       "path": "_headers",
@@ -22,17 +22,17 @@
     {
       "path": "404.html",
       "bytes": 13154,
-      "sha256": "b6559d0b3dabb4653dcc8b4b61af15d6a2793d2d768799089bdc252f944bff8a"
+      "sha256": "6f39daafd6484f426c751263d824422ade85e0a948d4df9337532ceb6cb76faf"
     },
     {
       "path": "entry.html",
-      "bytes": 7381,
-      "sha256": "3c5e51a2d412451fc64b62dcde2e7d07aeb1d6796616ff417f1ea4ac23868fbb"
+      "bytes": 8279,
+      "sha256": "5b8376009e2a2555754fe65fba01893f7801b346698523121a1431d19c5ad3cc"
     },
     {
       "path": "index.html",
       "bytes": 13154,
-      "sha256": "b6559d0b3dabb4653dcc8b4b61af15d6a2793d2d768799089bdc252f944bff8a"
+      "sha256": "6f39daafd6484f426c751263d824422ade85e0a948d4df9337532ceb6cb76faf"
     }
   ],
   "addresses": {
