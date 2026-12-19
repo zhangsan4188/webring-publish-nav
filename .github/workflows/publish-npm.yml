@@ -20,4 +20,17 @@ jobs:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
-      - run: npm publish --access public
+      # 双模式认证：仓库 Secret NPM_TOKEN 存在时用它发布（新包首次创建，
+      # Trusted Publisher 尚无法配置）；删除该 Secret 后自动改走
+      # Trusted Publishing（OIDC），无需任何长期 Token。
+      - name: Publish to npm (bootstrap token or OIDC)
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then
+            echo "使用仓库 Secret NPM_TOKEN 发布（首次创建模式）"
+            NODE_AUTH_TOKEN="$NPM_TOKEN" npm publish --access public --provenance=false
+          else
+            echo "未配置 NPM_TOKEN，使用 Trusted Publishing (OIDC) 发布"
+            npm publish --access public
+          fi

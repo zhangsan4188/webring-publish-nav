@@ -1,8 +1,8 @@
 {
   "format": "webring-publish-page-v1",
   "site": "星环导航站",
-  "generated_at": "2026-12-17T21:13:44.781Z",
-  "sha256": "46e1cc87bc7e29b79cd597c2eec7a59585f8284bdd1438f41e2eaaa6f2ab530b",
+  "generated_at": "2026-12-19T19:35:54.185Z",
+  "sha256": "b3045c3ed5fc13b36d553026704e92c39a4bee5b761644d0140466fdb4b58b15",
   "files": [
     {
       "path": "_headers",
@@ -21,13 +21,18 @@
     },
     {
       "path": "404.html",
-      "bytes": 12764,
-      "sha256": "cc9060ebf17e45254552e1fa8c8ed9fc2191a2438001de05599b1646cb57d90f"
+      "bytes": 13154,
+      "sha256": "45c17ddccc0878cde6d30399543287adfeeb756e1afa09aec7e1b47642973d9a"
+    },
+    {
+      "path": "entry.html",
+      "bytes": 7381,
+      "sha256": "3c5e51a2d412451fc64b62dcde2e7d07aeb1d6796616ff417f1ea4ac23868fbb"
     },
     {
       "path": "index.html",
-      "bytes": 12764,
-      "sha256": "cc9060ebf17e45254552e1fa8c8ed9fc2191a2438001de05599b1646cb57d90f"
+      "bytes": 13154,
+      "sha256": "45c17ddccc0878cde6d30399543287adfeeb756e1afa09aec7e1b47642973d9a"
     }
   ],
   "addresses": {
@@ -35,6 +40,7 @@
     "github_pages": "https://zhangsan4188.github.io/webring-publish-nav/",
     "notion": "https://historical-gemini-ec5.notion.site/43901071c7d080f8afb4c6f57e4185ef",
     "npm_cdn": "https://unpkg.com/webring-publish-nav@latest/index.html",
+    "npm_entry": "https://unpkg.com/webring-publish-nav@latest/entry.html",
     "npm_cdns": [
       {
         "provider": "unpkg",

@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星环导航 · 正在选择最快线路</title><meta name="robots" content="noindex"><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#0b1020,#131c38 55%,#0b1020);color:#eef2ff;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:min(460px,100%);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+.logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#5b8cff,#9b5bff);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:14px}
+h1{font-size:20px;margin:0 0 6px}p{margin:0;color:#aab6d8;font-size:14px;line-height:1.6}
+.bar{height:6px;background:rgba(255,255,255,.1);border-radius:99px;margin:20px 0 8px;overflow:hidden}.bar i{display:block;height:100%;width:8%;background:linear-gradient(90deg,#5b8cff,#9b5bff);border-radius:99px;transition:width .3s}
+#status{font-size:13px;color:#c7d2f5;min-height:20px}
+.list{margin-top:14px;display:grid;gap:8px}
+a.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;border:1px solid rgba(255,255,255,.12);border-radius:12px;color:#eef2ff;text-decoration:none;font-size:14px;background:rgba(255,255,255,.04)}
+a.line:hover{border-color:#5b8cff}.ms{color:#8fa3d9;font-size:12px;white-space:nowrap}.ok{color:#4ade80}.bad{color:#f87171}
+.foot{margin-top:16px;font-size:12px;color:#7d8bb3}
+</style></head><body><main class="card"><div class="logo">✦</div><h1>星环导航</h1><p>正在为你选择最快能打开的线路，通常几秒内自动进入。</p><div class="bar"><i id="bar"></i></div><div id="status">正在测速…</div><div class="list" id="list"></div><div class="foot">长时间没跳转时，可手动点上面任意一条线路；全部不通时打开<a href="https://b.chinagoodman.cc.cd/snapshot.html" style="color:#8fa3d9">脱敏兜底快照</a>。</div></main>
+<script>
+// 入口表只放已公开入口；备用域名永不进表。禁色情平台只放本入口壳，无链接内容、无广告。
+var ENTRIES=[
+ {name:'线路 A · 三网优选',url:'https://nav6.chinagoodman.cc.cd'},
+ {name:'线路 A组 · 业务入口',url:'https://a.chinagoodman.cc.cd'},
+ {name:'线路 B · 备用一',url:'https://nav1.chinagoodman.cc.cd'},
+ {name:'线路 C · 备用二',url:'https://nav2.chinagoodman.cc.cd'},
+ {name:'线路 D · 备用三',url:'https://nav3.chinagoodman.cc.cd'},
+ {name:'线路 E · 备用四',url:'https://nav4.chinagoodman.cc.cd'}
+];
+var REPORT_URL='https://report.chinagoodman.cc.cd:9443/api/report/probe'; // 上报专用域名直连香港，不宣传；sendBeacon异步不阻塞跳转
+var TIMEOUT=3500, done=0, results=[];
+var list=document.getElementById('list'),statusEl=document.getElementById('status'),bar=document.getElementById('bar');
+function vid(){try{var v=localStorage.getItem('wr_vid');if(!v){v='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem('wr_vid',v)}return v}catch(e){return 'anon'}}
+function targetPath(){var p=location.pathname;return(p==='/'||/\.html$/i.test(p)||p.indexOf('@')>=0)?'':p} // unpkg/esm.sh 备用入口路径含包名@版本/entry.html，不能带到业务线路
+function render(){list.innerHTML=ENTRIES.map(function(e,i){var r=results[i];var s=r?(r.ok?'<span class="ms ok">'+r.ms+' ms</span>':'<span class="ms bad">不通</span>'):'<span class="ms">测速中…</span>';return '<a class="line" href="'+e.url+targetPath()+location.search+'"><span>'+e.name+'</span>'+s+'</a>'}).join('')}
+var dnsResults=[];
+function dnsCheck(host){var resolvers=['https://dns.alidns.com/resolve?name=','https://sm2.doh.pub/dns-query?name='];
+ return Promise.all(resolvers.map(function(base){return fetch(base+encodeURIComponent(host)+'&type=A',{headers:{accept:'application/dns-json'}}).then(function(r){return r.json()}).then(function(j){var ans=(j.Answer||[]).filter(function(a){return a.type===1}).map(function(a){return a.data});return{answers:ans,ok:ans.length>0&&!ans.some(function(ip){return /^(0\.|127\.|10\.|192\.168\.)/.test(ip)})}}).catch(function(){return{answers:[],ok:null}})}))
+ .then(function(checks){var ok=checks.some(function(c){return c.ok===true})?true:(checks.every(function(c){return c.ok===false})?false:null);dnsResults.push({host:host,ok:ok,checks:checks.map(function(c){return c.answers})})}).catch(function(){})}
+function sign(v,ts){if(!(window.crypto&&crypto.subtle))return Promise.resolve('');return crypto.subtle.digest('SHA-256',new TextEncoder().encode('webring-report-v1:'+v+':'+ts)).then(function(buf){return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0')}).join('').slice(0,32)}).catch(function(){return ''})}
+function report(){var v=vid(),ts=Date.now();var data={vid:v,ts:ts,uaType:/Mobi|Android|iPhone/i.test(navigator.userAgent)?'mobile':'desktop',carrier:(navigator.connection&&navigator.connection.effectiveType)||'',ref:document.referrer,dns:dnsResults,results:results.map(function(r,i){return{entry:ENTRIES[i].url,ok:!!(r&&r.ok),ms:r?r.ms:null}})};
+ try{localStorage.setItem('wr_last_probe',JSON.stringify(data))}catch(e){}
+ sign(v,ts).then(function(sig){data.sig=sig;var body=JSON.stringify(data);
+  if(REPORT_URL&&navigator.sendBeacon){try{if(navigator.sendBeacon(REPORT_URL,new Blob([body],{type:'text/plain'})))return}catch(e){}}
+  if(REPORT_URL){try{fetch(REPORT_URL,{method:'POST',body:body,headers:{'Content-Type':'text/plain'},keepalive:true,mode:'cors'}).catch(function(){})}catch(e){}}})}
+function go(i){var e=ENTRIES[i];statusEl.textContent='已选 '+e.name+'，正在进入…';report();var sep=location.search?'&':'?';location.replace(e.url+targetPath()+location.search+sep+'via='+(location.hostname==='unpkg.com'?'unpkg':location.hostname==='esm.sh'?'esm':'go')+'&line='+i)}
+function probe(i){var e=ENTRIES[i],t0=Date.now(),ctrl=('AbortController' in window)?new AbortController():null,timer=setTimeout(function(){if(ctrl)ctrl.abort()},TIMEOUT);
+ return fetch(e.url+'/__carrier_probe?r='+t0,{mode:'no-cors',cache:'no-store',signal:ctrl?ctrl.signal:undefined}).then(function(){clearTimeout(timer);return{ok:true,ms:Date.now()-t0}}).catch(function(){clearTimeout(timer);return{ok:false,ms:Date.now()-t0}})}
+render();
+['go.chinagoodman.cc.cd','nav6.chinagoodman.cc.cd','a.chinagoodman.cc.cd'].forEach(dnsCheck);
+var jumped=false;
+ENTRIES.forEach(function(e,i){probe(i).then(function(r){results[i]=r;done++;bar.style.width=Math.round(done/ENTRIES.length*100)+'%';render();
+ if(r.ok&&!jumped){jumped=true;setTimeout(function(){go(i)},250)}
+ if(done===ENTRIES.length&&!jumped){statusEl.textContent='自动测速未找到可用线路，请手动选择：';report()}
+})});
+setTimeout(function(){if(!jumped){statusEl.textContent='测速超时，请手动选择一条线路：';report()}},TIMEOUT+1500);
+if('serviceWorker' in navigator&&location.hostname!=='unpkg.com'&&location.hostname!=='esm.sh'){navigator.serviceWorker.register('/sw.js').catch(function(){})} // npm CDN 上无同源 sw.js，跳过
+</script></body></html>

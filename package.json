@@ -1,6 +1,6 @@
 {
   "name": "webring-publish-nav",
-  "version": "0.0.13",
+  "version": "0.0.15",
   "description": "星环导航站 npm 完整永久发布页",
   "private": false,
   "license": "UNLICENSED",
@@ -11,6 +11,7 @@
   "files": [
     "index.html",
     "404.html",
+    "entry.html",
     "publish-manifest.json",
     "README.md",
     ".well-known/route-health.gif"
