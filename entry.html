@@ -1,58 +1,85 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星环导航 · 正在选择最快线路</title><meta name="robots" content="noindex"><style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#0b1020,#131c38 55%,#0b1020);color:#eef2ff;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
-.card{width:min(460px,100%);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+.card{width:min(520px,100%);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
 .logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#5b8cff,#9b5bff);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:14px}
 h1{font-size:20px;margin:0 0 6px}p{margin:0;color:#aab6d8;font-size:14px;line-height:1.6}
 .bar{height:6px;background:rgba(255,255,255,.1);border-radius:99px;margin:20px 0 8px;overflow:hidden}.bar i{display:block;height:100%;width:8%;background:linear-gradient(90deg,#5b8cff,#9b5bff);border-radius:99px;transition:width .3s}
 #status{font-size:13px;color:#c7d2f5;min-height:20px}
-.list{margin-top:14px;display:grid;gap:8px}
-button.line{width:100%;font:inherit;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;border:1px solid rgba(255,255,255,.12);border-radius:12px;color:#eef2ff;text-decoration:none;font-size:14px;background:rgba(255,255,255,.04)}
-button.line:hover{border-color:#5b8cff}button.line.best{border-color:#4ade80;background:rgba(74,222,128,.1)}.ms{color:#8fa3d9;font-size:12px;white-space:nowrap}.ok{color:#4ade80}.bad{color:#f87171}.best-tag{color:#0b1020;background:#4ade80;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;margin-left:8px;vertical-align:1px}
+.list{margin-top:14px;display:grid;gap:6px;max-height:46dvh;overflow-y:auto;padding-right:2px}
+button.line{width:100%;font:inherit;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 14px;border:1px solid rgba(255,255,255,.12);border-radius:12px;color:#eef2ff;text-decoration:none;font-size:14px;background:rgba(255,255,255,.04)}
+button.line:hover{border-color:#5b8cff}button.line.best{border-color:#4ade80;background:rgba(74,222,128,.1)}button.line:disabled{cursor:default;opacity:.55}button.line:disabled:hover{border-color:rgba(255,255,255,.12)}
+.ms{color:#8fa3d9;font-size:12px;white-space:nowrap}.ok{color:#4ade80}.bad{color:#f87171}.best-tag{color:#0b1020;background:#4ade80;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;margin-left:8px;vertical-align:1px}
 .foot{margin-top:16px;font-size:12px;color:#7d8bb3}
-</style></head><body><main class="card"><div class="logo">✦</div><h1>星环导航</h1><p>全部通道同时测速，全部测完后选最快的一条进入。</p><div class="bar"><i id="bar"></i></div><div id="status">正在同时测速全部通道…</div><div class="list" id="list"></div><div class="foot">长时间没跳转时，可手动点上面任意一条线路；全部不通时打开<button id="snapshotBtn" type="button" style="background:none;border:0;padding:0;color:#8fa3d9;font:inherit;cursor:pointer;text-decoration:underline">脱敏兜底快照</button>。</div></main>
+</style></head><body><main class="card"><div class="logo">✦</div><h1>星环导航</h1><p>按你的运营商取本组优选线路，与 Gcore、预留 CDN 一起全部同时测速，全部测完后选最快的一条进入。</p><div class="bar"><i id="bar"></i></div><div id="status">正在获取本运营商线路…</div><div class="list" id="list"></div><div class="foot">长时间没跳转时，可手动点上面任意一条线路；全部不通时打开<button id="snapshotBtn" type="button" style="background:none;border:0;padding:0;color:#8fa3d9;font:inherit;cursor:pointer;text-decoration:underline">脱敏兜底快照</button>。</div></main>
 <script>
 // 线路域名构建期编码、运行时解码：源码与 DOM 不落明文，防批量收割；备用域名永不进表。
+// 本运营商候选域名由线路一 Worker 按访客 ASN/组织名判定后下发（/__entry_lines），
+// 巡检每 15 分钟刷新候选，数量增减自动跟随，本页不写死。
 var _K=["wr", "dark", "entry", "2026"].join('-');
 function _d(s){var b=atob(s.replace(/-/g,'+').replace(/_/g,'/'));var o='';for(var i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^_K.charCodeAt(i%_K.length));return o}
 var ENTRIES=[{"id": "l1", "name": "线路一 · Cloudflare 三网优选", "u": "HwZZFBJIRAILDwJEV05aWVxXEB1CAAwTBQMGDVoRHQ"}, {"id": "l2", "name": "线路二 · Gcore", "u": "HwZZFBJIRAIGChpDV05aWVxXEB1CAAwTBQMGDVoRHQ"}];
 var REPORT_ENC='HwZZFBJIRAIXCwQdC1kcU1pfGRNKCw4WBkwLQBcRV05WCgsCQ0ECBREbRF8AHhsADQJCQl1UEg',SNAPSHOT_ENC='HwZZFBJIRAIHQBcaEENTV11ZEx9MCk8RCAMGClsBF0xCQ1pZA1xFEAwe',DNS_TARGETS=[{"id": "d1", "u": "EB0DBwkbBUwCARsWFExcHlFVWRFJ"}, {"id": "d2", "u": "GRNbUk8RA0QLDxMdFklfUVwYFBEDBwU"}, {"id": "d3", "u": "FBZDVU8RA0QLDxMdFklfUVwYFBEDBwU"}];
-var TIMEOUT=3500, done=0, results=[];
+var TIMEOUT=3500, done=0, results=[], LINES=[], carrierName='', jumped=false, decided=false, bestIdx=-1;
 var list=document.getElementById('list'),statusEl=document.getElementById('status'),bar=document.getElementById('bar');
 function vid(){try{var v=localStorage.getItem('wr_vid');if(!v){v='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem('wr_vid',v)}return v}catch(e){return 'anon'}}
 function targetPath(){var p=location.pathname;return(p==='/'||/\.html$/i.test(p)||p.indexOf('@')>=0)?'':p} // unpkg/esm.sh 备用入口路径含包名@版本/entry.html，不能带到业务线路
-var bestIdx=-1;
-function render(){list.innerHTML=ENTRIES.map(function(e,i){var r=results[i];var s=r?(r.ok?'<span class="ms ok">'+r.ms+' ms</span>':'<span class="ms bad">不通</span>'):'<span class="ms">测速中…</span>';var tag=i===bestIdx?'<span class="best-tag">最快</span>':'';return '<button type="button" class="line'+(i===bestIdx?' best':'')+'" data-i="'+i+'"><span>'+e.name+tag+'</span>'+s+'</button>'}).join('')}
-list.addEventListener('click',function(ev){var b=ev.target.closest('button[data-i]');if(b)go(+b.dataset.i)});document.getElementById('snapshotBtn').addEventListener('click',function(){location.href=_d(SNAPSHOT_ENC)});
+function render(){list.innerHTML=LINES.map(function(e,i){var r=results[i];var s=e.disabled?'<span class="ms">待接入</span>':(r?(r.ok?'<span class="ms ok">'+r.ms+' ms</span>':'<span class="ms bad">不通</span>'):'<span class="ms">测速中…</span>');var tag=i===bestIdx?'<span class="best-tag">最快</span>':'';return '<button type="button" class="line'+(i===bestIdx?' best':'')+'" data-i="'+i+'"'+(e.disabled?' disabled':'')+'><span>'+e.name+tag+'</span>'+s+'</button>'}).join('')}
+list.addEventListener('click',function(ev){var b=ev.target.closest('button[data-i]');if(b&&!b.disabled)go(+b.dataset.i)});document.getElementById('snapshotBtn').addEventListener('click',function(){location.href=_d(SNAPSHOT_ENC)});
 var dnsResults=[];
 function dnsCheck(t){var host=_d(t.u);var resolvers=['https://dns.alidns.com/resolve?name=','https://sm2.doh.pub/dns-query?name='];
  return Promise.all(resolvers.map(function(base){return fetch(base+encodeURIComponent(host)+'&type=A',{headers:{accept:'application/dns-json'}}).then(function(r){return r.json()}).then(function(j){var ans=(j.Answer||[]).filter(function(a){return a.type===1}).map(function(a){return a.data});return{answers:ans,ok:ans.length>0&&!ans.some(function(ip){return /^(0\.|127\.|10\.|192\.168\.)/.test(ip)})}}).catch(function(){return{answers:[],ok:null}})}))
  .then(function(checks){var ok=checks.some(function(c){return c.ok===true})?true:(checks.every(function(c){return c.ok===false})?false:null);dnsResults.push({id:t.id,ok:ok,checks:checks.map(function(c){return c.answers})})}).catch(function(){})}
 function sign(v,ts){if(!(window.crypto&&crypto.subtle))return Promise.resolve('');return crypto.subtle.digest('SHA-256',new TextEncoder().encode('webring-report-v1:'+v+':'+ts)).then(function(buf){return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0')}).join('').slice(0,32)}).catch(function(){return ''})}
-function report(){var v=vid(),ts=Date.now();var data={vid:v,ts:ts,uaType:/Mobi|Android|iPhone/i.test(navigator.userAgent)?'mobile':'desktop',carrier:(navigator.connection&&navigator.connection.effectiveType)||'',ref:document.referrer,dns:dnsResults,results:results.map(function(r,i){return{entry:ENTRIES[i].id,ok:!!(r&&r.ok),ms:r?r.ms:null}})};
+function report(){var v=vid(),ts=Date.now();var data={vid:v,ts:ts,uaType:/Mobi|Android|iPhone/i.test(navigator.userAgent)?'mobile':'desktop',carrier:carrierName,ref:document.referrer,dns:dnsResults,results:LINES.filter(function(e){return !e.disabled}).map(function(e){var i=LINES.indexOf(e),r=results[i];return{entry:e.id,ok:!!(r&&r.ok),ms:r?r.ms:null}})};
  try{localStorage.setItem('wr_last_probe',JSON.stringify(data))}catch(e){}
  sign(v,ts).then(function(sig){data.sig=sig;var body=JSON.stringify(data);
   var reportUrl=_d(REPORT_ENC);if(reportUrl&&navigator.sendBeacon){try{if(navigator.sendBeacon(reportUrl,new Blob([body],{type:'text/plain'})))return}catch(e){}}
   if(reportUrl){try{fetch(reportUrl,{method:'POST',body:body,headers:{'Content-Type':'text/plain'},keepalive:true,mode:'cors'}).catch(function(){})}catch(e){}}})}
-function go(i){jumped=true;var e=ENTRIES[i];statusEl.textContent='已选 '+e.name+'，正在进入…';report();var sep=location.search?'&':'?';location.replace(_d(e.u)+targetPath()+location.search+sep+'via='+(location.hostname==='unpkg.com'?'unpkg':location.hostname==='esm.sh'?'esm':'go')+'&line='+e.id)}
-function probe(i){var e=ENTRIES[i],t0=Date.now(),ctrl=('AbortController' in window)?new AbortController():null,timer=setTimeout(function(){if(ctrl)ctrl.abort()},TIMEOUT);
- return fetch(_d(e.u)+'/__carrier_probe?r='+t0,{mode:'no-cors',cache:'no-store',signal:ctrl?ctrl.signal:undefined}).then(function(){clearTimeout(timer);return{ok:true,ms:Date.now()-t0}}).catch(function(){clearTimeout(timer);return{ok:false,ms:Date.now()-t0}})}
-render();
-DNS_TARGETS.forEach(dnsCheck);
-var jumped=false,decided=false;
-// 多通道一起测、全部出结果后比 ms 选最快；不按先后、不预设优先级。
+function go(i){jumped=true;var e=LINES[i];statusEl.textContent='已选 '+e.name+'，正在进入…';report();var sep=location.search?'&':'?';location.replace(e.url+targetPath()+location.search+sep+'via='+(location.hostname==='unpkg.com'?'unpkg':location.hostname==='esm.sh'?'esm':'go')+'&line='+e.id)}
+function probe(i){var e=LINES[i],t0=Date.now(),ctrl=('AbortController' in window)?new AbortController():null,timer=setTimeout(function(){if(ctrl)ctrl.abort()},TIMEOUT);
+ return fetch(e.url+'/__carrier_probe',{mode:'no-cors',cache:'no-store',signal:ctrl?ctrl.signal:undefined}).then(function(){clearTimeout(timer);return{ok:true,ms:Date.now()-t0}}).catch(function(){clearTimeout(timer);return{ok:false,ms:Date.now()-t0}})}
+// 多通道一起测、全部出结果后比 ms 选最快；不按先后、不预设优先级。预留 CDN 未接入不测。
 function decide(){if(decided||jumped)return;decided=true;
  var best=-1;results.forEach(function(r,i){if(r&&r.ok&&(best<0||r.ms<results[best].ms))best=i});
  if(best<0){statusEl.textContent='全部通道测完，均不通，请手动选择或打开兜底快照：';report();return}
  bestIdx=best;render();
- statusEl.textContent='全部测完：'+ENTRIES[best].name+' 最快（'+results[best].ms+' ms），正在进入…';
+ statusEl.textContent='全部测完：'+LINES[best].name+' 最快（'+results[best].ms+' ms），正在进入…';
  setTimeout(function(){if(!jumped)go(best)},700)}
-statusEl.textContent='正在同时测速全部通道…（0/'+ENTRIES.length+'）';
-ENTRIES.forEach(function(e,i){probe(i).then(function(r){results[i]=r;done++;bar.style.width=Math.round(done/ENTRIES.length*100)+'%';render();
- if(jumped||decided)return;
- if(done===ENTRIES.length)decide();
- else statusEl.textContent='正在同时测速全部通道…（'+done+'/'+ENTRIES.length+' 已出结果）';
-})});
-// 兜底：个别通道探针未按时 settle 时，到点用已有结果比最快，不无限等。
-setTimeout(function(){if(!jumped&&!decided){if(results.some(function(r){return r&&r.ok}))decide();else{decided=true;statusEl.textContent='测速超时，请手动选择一条线路：';report()}}},TIMEOUT+1500);
+function startProbe(){
+ var total=LINES.filter(function(e){return !e.disabled}).length;
+ statusEl.textContent='正在同时测速全部通道…（0/'+total+'）';
+ LINES.forEach(function(e,i){if(e.disabled)return;probe(i).then(function(r){results[i]=r;done++;bar.style.width=Math.round(done/total*100)+'%';render();
+  if(jumped||decided)return;
+  if(done===total)decide();
+  else statusEl.textContent='正在同时测速全部通道…（'+done+'/'+total+' 已出结果）';
+ })});
+ // 兜底：个别通道探针未按时 settle 时，到点用已有结果比最快，不无限等。
+ setTimeout(function(){if(!jumped&&!decided){if(results.some(function(r){return r&&r.ok}))decide();else{decided=true;statusEl.textContent='测速超时，请手动选择一条线路：';report()}}},TIMEOUT+1500);
+}
+var CARRIER_LABEL={mobile:'移动',telecom:'电信',unicom:'联通',unknown:'未识别运营商·三网'};
+function buildLines(data){
+ var cf=ENTRIES[0],gcore=ENTRIES[1];
+ var cfUrl=_d(cf.u),suffix=cfUrl.replace(/^https:\/\//,'').split('.').slice(1).join('.');
+ var cands=(data&&Array.isArray(data.candidates)?data.candidates:[])
+  .map(function(h){return String(h||'').toLowerCase()})
+  .filter(function(h){return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h)&&h.slice(-(suffix.length+1))==='.'+suffix});
+ carrierName=(data&&data.carrier)||'';
+ var label=CARRIER_LABEL[carrierName]||'本运营商';
+ LINES=cands.length
+  ? cands.map(function(h,i){return{id:cf.id,name:'线路一 · Cloudflare '+label+'优选 '+(i+1),url:'https://'+h}})
+  : [{id:cf.id,name:cf.name,url:cfUrl}];
+ LINES.push({id:gcore.id,name:gcore.name,url:_d(gcore.u)});
+ LINES.push({id:'l3',name:'线路三 · 付费 CDN（Peekabo）',url:'',disabled:true});
+ results=[];done=0;render();
+ statusEl.textContent=(cands.length?label+'组 '+cands.length+' 条 + Gcore + 预留 CDN':'未取到本组候选，按通道测速')+'，全部同时测速…';
+ startProbe();
+}
+DNS_TARGETS.forEach(dnsCheck);
+(function(){
+ var ctrl=('AbortController' in window)?new AbortController():null,timer=setTimeout(function(){if(ctrl)ctrl.abort()},2500);
+ fetch(_d(ENTRIES[0].u)+'/_'+'_entry_lines',{mode:'cors',cache:'no-store',signal:ctrl?ctrl.signal:undefined})
+  .then(function(r){return r.json()}).then(function(j){clearTimeout(timer);buildLines(j)})
+  .catch(function(){clearTimeout(timer);buildLines(null)});
+})();
 if('serviceWorker' in navigator&&location.hostname!=='unpkg.com'&&location.hostname!=='esm.sh'){navigator.serviceWorker.register('/sw.js').catch(function(){})} // npm CDN 上无同源 sw.js，跳过
 </script></body></html>
